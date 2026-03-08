@@ -1,11 +1,10 @@
 import os
 import time
 import random
-from typing import Optional
-from typing import List, Tuple
+from typing import Optional, List, Tuple
 from .maze import Maze
 from .config import MazeConfig
-from .constants import Wall, Algo
+from .constants import Wall, Algo, VISUALIZATION_ANIMATION_SPEED
 from .visualization import display_maze
 
 
@@ -82,32 +81,40 @@ class MazeGenerator:
                         self.visited[y][x] = True
 
     def _carve_passages(self, cx: int, cy: int, animate: bool = False) -> None:
-        """Recursive Backtracker Algorithm (Depth-First)."""
+        """Iterative Backtracker Algorithm (Depth-First)."""
         self.visited[cy][cx] = True
+        stuck: List[Tuple[int, int]] = [(cx, cy)]
+        while stuck:
+            cx, cy = stuck[-1]
+            directions = [
+                (0, -1, Wall.NORTH, Wall.SOUTH),
+                (0, 1, Wall.SOUTH, Wall.NORTH),
+                (1, 0, Wall.EAST, Wall.WEST),
+                (-1, 0, Wall.WEST, Wall.EAST)
+            ]
+            random.shuffle(directions)
+            moved = False
+            for dx, dy, direction, opposite in directions:
+                nx, ny = cx + dx, cy + dy
 
-        directions = [
-            (0, -1, Wall.NORTH, Wall.SOUTH),
-            (0, 1, Wall.SOUTH, Wall.NORTH),
-            (1, 0, Wall.EAST, Wall.WEST),
-            (-1, 0, Wall.WEST, Wall.EAST)
-        ]
-        random.shuffle(directions)
+                if (0 <= nx < self.config.width and
+                        0 <= ny < self.config.height and
+                        not self.visited[ny][nx]):
 
-        for dx, dy, direction, opposite in directions:
-            nx, ny = cx + dx, cy + dy
+                    # Carve walls
+                    self.maze.grid[cy][cx] &= ~direction
+                    self.maze.grid[ny][nx] &= ~opposite
 
-            if (0 <= nx < self.config.width and
-                    0 <= ny < self.config.height and
-                    not self.visited[ny][nx]):
+                    if animate:
+                        self._animate_step()
 
-                # Carve walls
-                self.maze.grid[cy][cx] &= ~direction
-                self.maze.grid[ny][nx] &= ~opposite
+                    self.visited[ny][nx] = True
+                    stuck.append((nx, ny))
+                    moved = True
+                    break
 
-                if animate:
-                    self._animate_step()
-
-                self._carve_passages(nx, ny, animate)
+            if not moved:
+                stuck.pop()
 
     def _generate_prims(self, start_x: int, start_y: int,
                         animate: bool = False) -> None:
@@ -204,6 +211,6 @@ class MazeGenerator:
 
     def _animate_step(self) -> None:
         """Helper to handle animation frame update."""
-        os.system('cls' if os.name == 'nt' else 'clear')
+        os.system('clear')
         display_maze(self.maze, self.config, msg=self.status_msg)
-        time.sleep(0.025)
+        time.sleep(VISUALIZATION_ANIMATION_SPEED)

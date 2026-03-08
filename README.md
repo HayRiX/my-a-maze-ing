@@ -20,7 +20,7 @@ git clone <repository_url> a-maze-ing
 cd a-maze-ing
 ```
 
-2. Install the project (creates `.venv` and installs dependencies):
+2. Install the project:
 ```bash
 make install
 ```
@@ -29,7 +29,7 @@ make install
 ```bash
 make run
 ```
-*(Alternatively: `python3 -m mazegen.a_maze_ing config.txt`)*
+*(Alternatively: `python3 -m a_maze_ing config.txt`)*
 
 ### Packaging
 To build the distributable Python package (`.tar.gz` and `.whl`):
