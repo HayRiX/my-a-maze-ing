@@ -6,7 +6,7 @@ EXIT=14,13
 OUTPUT_FILE=output_maze.txt
 PERFECT=true
 # true or false
-SEED=
+SEED=42
 ALGORITHM=recursive
 # recursive or prim
 ANIMATE=false

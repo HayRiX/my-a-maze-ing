@@ -12,10 +12,10 @@ class MazeConfig:
     """
     width: int
     height: int
-    entry: Tuple[int, int]
-    eexit: Tuple[int, int]  # Kept as 'eexit' because 'exit' is not available
-    output_file: str
-    perfect: bool
+    perfect: bool = False
+    entry: Tuple[int, int] = (0, 0)
+    eexit: Tuple[int, int] = (0, 0)  # 'exit' is a reserved keyword
+    output_file: str = "output_maze.txt"
     seed: Optional[int] = None
     algorithm: str = Algo.RECURSIVE
     animate: bool = True
