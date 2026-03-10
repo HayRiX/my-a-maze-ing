@@ -103,15 +103,17 @@ generator = MazeGenerator(maze, config)
 # 3. Generate the Maze Structure
 generator.generate()
 
-# 4. Access the generated data
-# The grid is a 2D list (list of lists) containing integer bitmasks.
-maze_structure = maze.grid 
-
-# Example: Checking walls for a specific cell at (x=5, y=5)
-# You can import the Wall enum to safely check bitmasks using the '&' operator.
+# 4. Access the generated data safely
+# Instead of accessing the raw 2D array directly, use the built-in get_cell(x, y) method.
+# It automatically handles bounds-checking to prevent your game from crashing!
 from mazegen.constants import Wall
 
-cell_value = maze_structure[5][5]
+x = 5
+y = 5
+
+# Safely get the wall bitmask at (5, 5)
+cell_value = maze.get_cell(x, y)
+
 if cell_value & Wall.NORTH:
     print("There is a wall to the North!")
 if not (cell_value & Wall.EAST):
@@ -138,6 +140,7 @@ As part of the project bonuses and to provide a premium user experience, we impl
 3. **Maze Generation Animations:** Real-time visual feedback of the maze carving process. Users can watch the algorithms dynamically build the maze step-by-step.
 4. **Solve Path Animations:** Visualizing the BFS pathfinding process. The game distinctively traces the final shortest path from the entry to the exit step-by-step.
 5. **Interactive Animation Toggle (In-Game Menu):** Instead of relying solely on static configuration files, we built a live toggle directly into the interactive CLI menu (Option 4). Users can dynamically turn the solution animations ON or OFF on the fly, allowing them to instantly see the path or enjoy the cinematic reconstruction without restarting the program!
+6. **Changeing speed:** You can change animation speed from the constants.py file --> [VISUALIZATION_ANIMATION_SPEED](mazegen/constants.py)
 
 ## Resources
 * **Classic References:**
