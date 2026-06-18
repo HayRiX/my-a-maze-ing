@@ -85,20 +85,18 @@ from mazegen.config import MazeConfig
 from mazegen.maze import Maze
 from mazegen.generator import MazeGenerator
 
-# Setup Configuration
-# You only need to provide the core parameters (width, height).
-# All other parameters (entry, exit, output_file, algorithm) have safe defaults.
+# Setup Configuration parameters
 config = MazeConfig(
     width=28, 
     height=31, 
-    perfect=False,  # Optional: Default is False to create loops (ideal for Pac-Man)
-    seed=42         # Optional: Pass a seed for reproducible levels
+    perfect=False,  # Create loops
+    seed=42         # Seed for reproducible levels
 )
 
-# Initialize a grid with 28 rows and 31 columns
+# Initialize the maze grid with defined width and height
 maze = Maze(config.width, config.height)
 
-# Pass the grid to the generator engine
+# Pass the maze and config to the generator engine
 generator = MazeGenerator(maze, config)
 generator.generate()
 
@@ -106,33 +104,28 @@ print("Maze successfully generated!")
 ```
 
 ### 2. Solving an Existing Maze
-To compute a path from a starting cell to a terminal cell inside your scripts:
+To compute a path from the starting cell to the terminal cell defined in your configuration:
 
 ```python
 from mazegen.solver import MazeSolver
 
-# Define entry and exit coordinates (row, col)
-start_node = (0, 0)
-end_node = (28, 31)
-
-# Instantiate the solving engine with your maze structure
+# Instantiate the solving engine with your maze structure and config
 solver = MazeSolver(maze, config)
+
+# Run the Breadth-First Search solver
 solution = solver.solve(animate=False)
 
-print(f"Path found with total coordinates traversed: {len(solution)}")
+print(f"Path found! Directional move string: {solution}")
 ```
 
 ### 3. Visualizing Results
-Render your generated maze or calculated paths programmatically:
+Render your generated maze or calculated solution string directly in the terminal interface:
 
 ```python
 from mazegen.visualization import display_maze
 
-# Display maze with solved state
-display_maze(maze, config, solution, msg=status_message)
-
-# Display maze without solved state
-display_maze(maze, config, None, msg=status_message)
+# Display the maze highlighted with its computed solution path
+display_maze(maze, config, solution, msg="Rendered via mazegen API")
 ```
 
 ---
