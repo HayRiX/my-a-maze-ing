@@ -1,92 +1,91 @@
-*This project has been created as part of the 42 curriculum by aryahi, adahadda.*
+# My A-Maze-Ing
 
-# A-Maze-ing
+A highly modular and configurable Python-based ecosystem designed for generating, solving, and visualizing complex 2D mazes. The project leverages an optimized object-oriented design split into a core execution script and a specialized package (`mazegen`) handling the underlying mathematical and algorithmic computations.
 
-## Description
-**Goal:** The primary goal of this project is to develop a robust maze generator and solver that outputs results both to a file and visually in the terminal.
-**Overview:** A-Maze-ing is a Python-based application that leverages graph theory to carve intricate mazes. It supports generating "perfect" (loop-free) and "imperfect" mazes, solving them efficiently, and rendering the entire process using stylised ANSI terminal graphics. The project is built with clean architecture, separating core logic from visual representation.
+## Architectural Structure
 
-## Instructions
+The repository is structured to separate configuration, generation logic, algorithmic solvers, and output interfaces:
+
+* **`a_maze_ing.py`**: The primary executable runtime script. It coordinates the lifecycle of the application by reading the configuration, initializing the maze engine, triggering the solvers, and invoking the visualization pipelines.
+* **`config.txt`**: The centralized environment configuration file containing key-value pairs to fine-tune grid dimensions, algorithmic biases, and visualization modes without altering source code.
+* **`Makefile`**: A GNU automation file embedding standard targets for environment provisioning, dependency handling, workspace cleanup, and installation.
+* **`setup.py`**: The standard Python packaging script defining metadata, entry points, and distribution structures for compiling the `mazegen` library.
+* **`mazegen/`**: The core production package containing isolated functional submodules:
+    * `__init__.py`: Initializes the directory as a Python package and exposes the high-level API interfaces.
+    * `config.py`: Parser module dedicated to reading, validating, and casting types from `config.txt`.
+    * `constants.py`: Implements application-wide immutable constants, lookups, and system boundaries.
+    * `maze.py`: Implements the structural core data primitives (e.g., Grid, Cell, and Wall states).
+    * `generator.py`: Contains the actual graph-traversal and maze generation algorithms.
+    * `solver.py`: Implements optimized pathfinding routines to compute directional trajectories between coordinates.
+    * `output.py`: Manages file system serialization, raw data logging, and console matrix printing.
+    * `visualization.py`: Drives graphical abstractions, mapping internal array states to rich interfaces.
+
+---
+
+## Core Engineering Features
+
+### 1. Robust Generation Paradigms
+The architecture supports programmatic maze synthesis via mathematical graph structures, converting perfect grids into complex mazes with absolute customizability over row and column densities.
+
+### 2. Multi-Protocol Pathfinding Solvers
+Features deep algorithmic solving implementations capable of finding optimal pathways from defined start nodes to target terminal coordinates while managing memory and traversal overhead.
+
+### 3. Decoupled Graphical Visualization
+Implements an abstract rendering engine capable of translating maze grids into structural visual outputs, isolating computation logic entirely from display rendering.
+
+---
+
+## Technical Setup & Deployment
+
 ### Prerequisites
-* Python 3.10 or higher
-* Unix-based OS (Linux/macOS)
+* **Runtime**: Python 3.8 or higher.
+* **Dependencies**: `setuptools`, `pip` (standard dev tools included in standard library distribution).
 
-### Installation & Execution
-This project uses a `Makefile` to automate the creation of a virtual environment and the installation of dependencies.
+### Automated Installation
+The project provides a localized automation framework via the `Makefile`. Run the following command in your terminal to initialize dependencies and build the internal packages:
 
-- Clone the repository and navigate to the directory:
-```bash
-git clone <repository_url> a-maze-ing
-cd a-maze-ing
-```
-
-- Install the project:
 ```bash
 make install
 ```
 
-- Run the generator with the configuration file:
+### Manual Package Installation
+If you prefer building or distributing the pre-compiled Python distribution wheels explicitly, utilize the compiled package resource:
+
 ```bash
-make run
-or
-make
+pip install mazegen-1.0.0-py3-none-any.whl
 ```
-*(Alternatively: `python3 -m a_maze_ing config.txt`)*
 
-### Packaging
-To build the distributable Python package (`.tar.gz` and `.whl`):
+---
+
+## Execution & Operational Guide
+
+To trigger the complete lifecycle of generation, solving, and rendering, execute the main orchestration file:
+
 ```bash
-python3 setup.py sdist bdist_wheel
+python a_maze_ing.py
 ```
 
-## Configuration File Format
-The program relies on a configuration file (e.g., `config.txt`) formatted as `KEY=VALUE` pairs. The complete structure requires the following keys:
-* `WIDTH`: The width of the maze (integer >= 3).
-* `HEIGHT`: The height of the maze (integer >= 3).
-* `ENTRY`: The starting coordinate formatted as `x,y`.
-* `EXIT`: The ending coordinate formatted as `x,y`.
-* `OUTPUT_FILE`: The path/name of the file where the maze data will be saved.
-* `PERFECT`: Boolean (`true` or `false`). `true` guarantees a single path between points, `false` adds random loops.
-* `SEED`: Integer for reproducible random generation.
+### Adjusting Engine Variables
+All runtime mutations must be executed within `config.txt`. The configuration framework supports editing core metrics such as:
+* Grid proportions (Width/Height dimensions)
+* Seed parameters for deterministic testing
+* Specific algorithmic switches for generation or solving behaviors
 
-**Bonus/Custom Keys implemented:**
-* `ALGORITHM`: `recursive` (default) or `prim`.
-* `ANIMATE`: `true` or `false` to enable/disable visual terminal animations.
+---
 
-**Example:**
-```ini
-WIDTH=20
-HEIGHT=15
-ENTRY=0,0
-EXIT=19,14
-OUTPUT_FILE=output_maze.txt
-PERFECT=true
-ALGORITHM=recursive
-ANIMATE=true
-```
+## Library Usage Examples (API Reference)
 
-## Maze Generation Algorithm
-### Chosen Algorithm
-We chose the **Recursive Backtracker** (Depth-First Search) as our primary generation algorithm. 
+If you have installed the `mazegen` package, you can import its components directly into your custom Python scripts to programmatically generate and solve mazes.
 
-### Why this algorithm?
-We chose the Recursive Backtracker because it perfectly satisfies the requirement for a "Perfect Maze." It naturally creates long, winding, and complex corridors that are visually appealing and challenging to solve. From a technical standpoint, it is highly efficient to implement using a stack (or recursion) combined with bitmasking for walls, making the generation process extremely fast even for large grids.
-
-## Code Reusability (API Usage)
-
-### What is reusable and how?
-The entire core logic of the project is decoupled from the terminal UI and packaged as a standalone Python module (`mazegen`). It can be easily imported into any future project, such as a 2D GUI game (e.g., Pac-Man) or a web backend.
-
-### How to use the module in your own project:
-
-After installing the package via `pip install mazegen-1.0.0-py3-none-any.whl`, you can generate and access a maze programmatically without triggering any terminal outputs.
+### 1. Programmatic Maze Generation
+You can instantiate a grid and generate a maze structure using the core API:
 
 ```python
 from mazegen.config import MazeConfig
 from mazegen.maze import Maze
 from mazegen.generator import MazeGenerator
 
-# 1. Setup Configuration
+# Setup Configuration
 # You only need to provide the core parameters (width, height).
 # All other parameters (entry, exit, output_file, algorithm) have safe defaults.
 config = MazeConfig(
@@ -96,66 +95,55 @@ config = MazeConfig(
     seed=42         # Optional: Pass a seed for reproducible levels
 )
 
-# 2. Instantiate the Maze and Generator
+# Initialize a grid with 28 rows and 31 columns
 maze = Maze(config.width, config.height)
-generator = MazeGenerator(maze, config)
 
-# 3. Generate the Maze Structure
+# Pass the grid to the generator engine
+generator = MazeGenerator(maze, config)
 generator.generate()
 
-# 4. Access the generated data safely
-# Instead of accessing the raw 2D array directly, use the built-in get_cell(x, y) method.
-# It automatically handles bounds-checking to prevent your game from crashing!
-from mazegen.constants import Wall
-
-x = 5
-y = 5
-
-# Safely get the wall bitmask at (5, 5)
-cell_value = maze.get_cell(x, y)
-
-if cell_value & Wall.NORTH:
-    print("There is a wall to the North!")
-if not (cell_value & Wall.EAST):
-    print("The East path is open!")
+print("Maze successfully generated!")
 ```
 
-## Team and Project Management
-* **Roles:**
-  * **aryahi:** Focused on core algorithmic logic, bitwise operations for wall tracking, Packaging and implementing the BFS solver.
-  * **adahadda:** Focused on UI/UX, terminal rendering (ANSI graphics), Makefile automation, and error handling architecture.
-* **Anticipated planning and evolution:** We initially planned to build a simple sequential script. However, as we progressed, we realized the need for modularity. We pivoted our plan to adapt a clean Model-View-Controller (MVC) approach, separating the grid data from the terminal visualizer.
-* **What worked well:** Pair programming was highly effective when debugging the complex bitmasking logic.
-* **What could be improved:** We initially spent too much time manually debugging terminal cursor issues (`\033[H`) before realizing we needed a dedicated display function. Better initial planning for the animation loop would have saved time.
-* **Specific tools used:** * **Git/GitHub** (*and Discord hhhh*) for version control and collaboration.
-  * **VS Code** with Python extensions.
-  * **virtualenv** for environment isolation.
-  * **flake8** and **mypy** for strict code linting and type checking.
+### 2. Solving an Existing Maze
+To compute a path from a starting cell to a terminal cell inside your scripts:
 
-## Advanced Features
-As part of the project bonuses and to provide a premium user experience, we implemented the following advanced features:
+```python
+from mazegen.solver import MazeSolver
 
-1. **Multiple Algorithms:** Added randomized **Prim's Algorithm** as an alternative generation method, which creates highly branching mazes with shorter dead ends compared to the standard Recursive Backtracker.
-2. **Display Options (Themes):** An interactive terminal menu allows users to seamlessly cycle through different custom color palettes (e.g., Matrix, Inferno, Ocean, Classic) dynamically.
-3. **Maze Generation Animations:** Real-time visual feedback of the maze carving process. Users can watch the algorithms dynamically build the maze step-by-step.
-4. **Solve Path Animations:** Visualizing the BFS pathfinding process. The game distinctively traces the final shortest path from the entry to the exit step-by-step.
-5. **Interactive Animation Toggle (In-Game Menu):** Instead of relying solely on static configuration files, we built a live toggle directly into the interactive CLI menu (Option 4). Users can dynamically turn the solution animations ON or OFF on the fly, allowing them to instantly see the path or enjoy the cinematic reconstruction without restarting the program!
-6. **Changeing speed:** You can change animation speed from the constants.py file --> [VISUALIZATION_ANIMATION_SPEED](mazegen/constants.py)
+# Define entry and exit coordinates (row, col)
+start_node = (0, 0)
+end_node = (28, 31)
 
-## Resources
-* **Classic References:**
-  * *Wikipedia:* Depth-First Search, Prim's Algorithm, Breadth-First Search.
-  * *ANSI Escape Codes Documentation:* For terminal cursor control and real-time color rendering.
-* **Stack Overflow:**
-  * *BFS Optimization:* A crucial thread explaining why `collections.deque` provides $O(1)$ time complexity for `popleft()` compared to the $O(N)$ of standard Python lists. This elegant trick reduced the solving time for massive mazes from minutes to milliseconds.
-  * *Bitwise Maze Generation:* Discussions on using bitwise operators (`&= ~wall`) to carve passages. This approach replaced what could have been 50+ lines of verbose object-state checking with a single, highly efficient mathematical operation.
-* **Reddit:**
-  * *r/proceduralgeneration:* Threads discussing the "RecursionError: maximum recursion depth exceeded" in standard Backtrackers. This inspired the shift to an **Iterative Stack** approach (using the `stuck` list) to safely generate extremely large mazes without crashing Python.
-  * *r/gamedev:* Tips on making "Perfect" mazes "Imperfect". A discussion here helped fine-tune the magic formula of removing exactly 5% of walls to create confusing loops without turning the maze into an open grid.
-* **YouTube:**
-  * *The Coding Train (Daniel Shiffman):* "Coding Challenge #10: Maze Generator" excellent visual explanation of the backtracking algorithm.
-  * *Computerphile:* "Maze Solving" great theoretical breakdown of how graph algorithms apply to grid environments.
-* **Peers:**
-  * Huge thanks to [abantari, aghafir] for the rigorous playtesting and trying to break the UI, and [ychabane, hrabh, akouiss, ybajdou, ael-biss].
-* **AI Usage:** * AI was used as an interactive tutor to explain the best practices for modern Python packaging (`setup.py` vs `pyproject.toml`).
-  * AI was utilized to help debug visual glitches in terminal overwriting (suggesting the use of the ANSI clear-line code `\033[K`). Core algorithmic logic and project structure were written manually.
+# Instantiate the solving engine with your maze structure
+solver = MazeSolver(maze, config)
+solution = solver.solve(animate=False)
+
+print(f"Path found with total coordinates traversed: {len(solution)}")
+```
+
+### 3. Visualizing Results
+Render your generated maze or calculated paths programmatically:
+
+```python
+from mazegen.visualization import display_maze
+
+# Display maze with solved state
+display_maze(maze, config, solution, msg=status_message)
+
+# Display maze without solved state
+display_maze(maze, config, None, msg=status_message)
+```
+
+---
+
+## Development and Extension
+
+For active codebase modification, follow the decoupled structure of the `mazegen` API:
+1. Introduce new search strategies or graph traversals directly inside `mazegen/generator.py` or `mazegen/solver.py`.
+2. Ensure new properties map to the layout definitions managed in `mazegen/maze.py`.
+3. Re-compile and bundle changes locally using the automation configuration toolchain:
+
+```bash
+python setup.py sdist bdist_wheel
+```
